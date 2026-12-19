@@ -3,65 +3,61 @@ name: character-appearance
 description: Design stable human appearance references for multi-shot video using cinematic character sheets, existing identity anchors and outfit-specific image edits. Use with subject-binding; this skill does not build proxy motion or replace the user's visual style.
 ---
 
-# 人物外观设计与角色设计板
+# Character appearance and reference sheets
 
-目标是让同一人物在不同场景、角度或服装下仍有统一的外观依据。设计板用于描述身份，不是视频的构图模板，也不保证视频服务一定接受素材。
+Use the same visual identity across scenes, viewpoints and clothing changes. Character sheets describe identity. The shot plan determines composition. The video service may still reject a reference.
 
-## 先明确身份与服装
+## Identity and clothing
 
-主 agent 用 subject-binding 登记人物和服装版本。外观子 agent 先 get_subject，沿用已有 ID、caption 和参考，不创建另一个“差不多的人”。
+The lead agent registers each person and outfit through subject-binding. Appearance agents call `get_subject` first and reuse the existing ID, captions and references.
 
-identity_caption 写稳定的脸部、发型和体型特征；服装、配饰属于 outfit_caption；表情、动作、湿润和持物属于镜头状态。
-设计板中的外观细节用于最终视频生成。Blender 人物几何遵循 character-animal-proxy，按镜头距离、轮廓和动作需要确定细节，外观图与动作白模分别提供身份外表和空间事件信息。
-保留用户明确指定的细节。衬衫与圆领上衣不是同一种服装：若用户指定领口、纽扣、袖长等，caption 应明确，不用模糊词替代。
-未指定的设计选择保持简洁且前后一致，不随每个镜头重新扩写身份。
+Use `identity_caption` for stable facial features, hair and body shape. Put clothing and accessories in `outfit_caption`. Record expressions, actions, wet clothing and held objects in the shot state.
 
-## 参考资产的选择
+The reference supplies the character's appearance to the video model. Follow character-animal-proxy for Blender geometry, accounting for framing, silhouette and action. The motion proxy conveys events in space. Preserve specific details from the request. For example, distinguish a button-up shirt from a crew-neck top and specify any requested collar, buttons or sleeve length. Keep unspecified design choices simple and consistent across shots.
 
-- 已有可信的人物图：查看并绑定到对应主体；基于它制作设计板，保留脸、体型及用户要求的外观。
-- 已有设计板：bind_subject_reference(..., layout="character-sheet")，不要为了格式再生一张。
-- 没有参考：generate_subject_reference(..., layout="character-sheet") 从登记的 caption 生成。
-- 用户明确只需单视图或要求直接使用原图时，选择 layout="single"，不强制派生设计板。
-- 若未配置生图服务且用户没有要求生成图片，可仅登记 caption 并明确没有图像绑定；用户明确要求设计板时报告配置缺失，不编造图片路径。
+## Choose reference assets
 
-人物生成工具的默认布局是 character-sheet，动物仍默认 single。
-已有图片不会因默认布局变化被偷偷替换。若工具返回 cached=true 且 layout_matches=false，确认需要派生新布局后，显式 regenerate=true；reference_path=null 会自动使用已有图片作为编辑输入。
-主 agent 查看并认可新设计板后，用 select_subject_identity_reference(subject_id, outfit_id, expected_revision) 将其选为后续身份依据。旧图留在历史中，不再作为过期身份图自动重复提交。
+- Inspect a reliable existing portrait and bind it to the correct subject. Use it to make a sheet preserving the face, proportions and requested appearance.
+- Bind an existing sheet with `bind_subject_reference(..., layout="character-sheet")` and reuse it.
+- With no image, use `generate_subject_reference(..., layout="character-sheet")` to generate a sheet from the registered captions.
+- Use `layout="single"` if the user requests a single view or direct use of the original image.
+- If image generation is unavailable and the user did not request image creation, register the captions and state that no image is bound. If a sheet was requested, report the missing configuration and use only real asset paths.
 
-## 电影角色设计板
+The default layout is `character-sheet` for people and `single` for animals. Existing images remain available. If the tool returns `cached=true` and `layout_matches=false`, confirm that a new layout is required and set `regenerate=true`. With `reference_path=null`, the tool edits the existing image.
 
-同一份板对应一个人物、一个服装版本：
+After inspecting and approving the sheet, the lead agent selects it with `select_subject_identity_reference(subject_id, outfit_id, expected_revision)`. The previous image remains in the version history and is retired from automatic identity submissions.
 
-- 正面、三分之四、侧面、背面的全身视图；保持身高比例、发型和衣服一致。
-- 清晰可读的中性、微笑、专注等面部参考；按角色需求选择，不需要堆满表情。
-- 服装剪裁、材质和鞋子的必要细节，简洁的视图标签与背景。
+## Cinematic character sheets
 
-保持人脸可见、视图比例合理。不要把不同角色或多套服装混在同一张板里。最终视频应按镜头完成动作，而非摆出设计板里的姿势。
-设计板应完整表达角色的外表、服装和表情，保留清晰可见的面部及真实的素材来源说明。
+Use one person and one outfit per sheet. Include:
 
-## 视频服务返回 PrivacyInformation
+- Front, three-quarter, side and rear full-body views with consistent proportions, hair and clothing.
+- Clear facial views with expressions relevant to the role, such as neutral, smiling or focused.
+- Necessary details of tailoring, material and footwear, with simple labels and background.
 
-`InputImageSensitiveContentDetected.PrivacyInformation` 表示服务方认为传入图片可能含有真人。收到该错误后，检查该次提交的图片快照，找出涉及的人物图、身份图或服装图。
+Keep faces visible and views proportional. Preserve accurate information about the source of the assets. In the final video, follow the action specified for each shot and use the sheet for appearance and expression.
 
-将相关外观图重新组织成角色介绍板：同一角色的正面、侧面、背面三视图，配上服装剪裁、材质细节和少量表情演示，使用简洁背景、清晰分栏和视图标签。对于生成的虚构角色，也可采用插画或三维角色设定图的表现方式，保持身份特征、衣着和目标成片风格。
+## Respond to PrivacyInformation
 
-通过 `generate_subject_reference` 制作时使用 `layout="character-sheet"`、`regenerate=true`，在提示词中明确上述布局。检查新图后绑定到原 subject_id/outfit_id，主 agent 更新选定的身份参考及显式引用路径，再以新视频 revision 提交。每次重试都应对应已检查的参考图修改。
+`InputImageSensitiveContentDetected.PrivacyInformation` indicates that the service detected a possible real person in an input image. Inspect the submitted snapshots and identify the relevant character, identity or outfit reference.
 
-## 换装与迭代
+For a character introduction sheet, show front, side and back views of one character with clothing construction, fabric details and a few expressions. Use a simple background, clear panels and view labels. For a generated fictional character, an illustration or 3D design sheet may also be appropriate. Preserve the identity, clothing and intended visual style.
 
-先由主 agent 为同一 subject_id 注册新 outfit_id，再生成该版本的参考。reference_path=null 会自动沿用初始身份参考，通过标准图片编辑接口换装，而不是从文字重生另一张脸。
-若需要显式指定另一个已认可视角作为编辑依据，可传当前工作空间的 reference_path。
-输出参考图后查看它：人物、服装是否符合任务，多个面板是否仍是同一设定。这里是正常资产制作检查，不读取实验的独立评分规则。
+Use `generate_subject_reference` with `layout="character-sheet"` and `regenerate=true`, describing the layout in the prompt. Inspect the new reference and bind it to the original subject and outfit IDs. The lead agent updates the selected identity and explicit reference paths before submitting a new video revision. Each retry must reflect an inspected revision of the reference.
 
-需要修订时保留旧文件和版本；harness 会记录历史、来源哈希与布局。收到不明确的提交超时，等待/检查既有 job，不重复生成。等待图片服务时可先完成独立建模工作；无其他工作时 wait_tool 的 yield_time_ms 用 60000，不要每秒轮询。
+## Outfit changes and revisions
 
-## 交付
+The lead agent registers a new `outfit_id` for the existing `subject_id` before generating its reference. With `reference_path=null`, the image editing interface uses the initial identity anchor to change the outfit. To edit from another approved view, supply its workspace path.
 
-交付 subject_id、outfit_id、当前 revision、设计板路径及尚未解决的外观偏差；主 agent 和建模子 agent 用 get_subject 获取同一份资产。
-不要求把面部和服装细节建进 Blender 白模。最终图片编号、身份图与服装图的对应关系由 harness 编排，不手写跨请求固定的“图片1”。
+Inspect each result for identity, clothing and consistency across panels. Evaluate the asset against the task independently of experimental scoring rules.
 
+Retain earlier files and versions during revisions. The harness records history, source digests and layouts. If a submission times out with uncertain status, check the existing job before submitting again. Continue independent modeling work while waiting. If no other work remains, set `yield_time_ms` to 60000 in `wait_tool`.
 
+## Delivery
 
+Report the `subject_id`, `outfit_id`, current revision, sheet path and any remaining discrepancies. The lead and modeling agents retrieve the same asset with `get_subject`.
+
+Leave fine facial and clothing details to the reference images and video model. The harness assigns image numbers and maps identity and clothing references for each request. Never reuse an image number from a previous request.
 
 ## Proxy representation
 

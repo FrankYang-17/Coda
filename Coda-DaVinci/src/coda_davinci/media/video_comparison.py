@@ -55,7 +55,7 @@ def create_comparison(tools, proxy, generated, directory, generated_info):
     )
     page.write_text(
         template.replace(
-            "__DURATIONS__", html.escape(f"白模 {durations[0]:.3f} 秒 · 成片 {durations[1]:.3f} 秒")
+            "__DURATIONS__", html.escape(f"Proxy {durations[0]:.3f} s · Final {durations[1]:.3f} s")
         ),
         encoding="utf-8",
     )

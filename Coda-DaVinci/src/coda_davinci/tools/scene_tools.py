@@ -138,10 +138,10 @@ def preview_camera_variants(
         video_html = (
             f'''<video controls muted playsinline preload="metadata" src="{row["directory"]}/video.mp4"></video>'''
             if row.get("video")
-            else "<p>预演视频编码失败，参见抽帧。</p>"
+            else "<p>Preview encoding failed. See the sampled frames below.</p>"
         )
         cards.append(
-            f'''<article><h2>{label}</h2>{video_html}<img src="{row["directory"]}/contact.jpg" alt="镜头采样"><pre>{html.escape(json.dumps(row["parameters"], ensure_ascii=False, indent=2))}</pre></article>'''
+            f'''<article><h2>{label}</h2>{video_html}<img src="{row["directory"]}/contact.jpg" alt="Sampled camera views"><pre>{html.escape(json.dumps(row["parameters"], ensure_ascii=False, indent=2))}</pre></article>'''
         )
         for key in ("images", "clip_frames"):
             row[key] = [(output / path).relative_to(tools.root).as_posix() for path in row[key]]

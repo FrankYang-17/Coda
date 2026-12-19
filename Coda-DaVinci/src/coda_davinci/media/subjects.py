@@ -321,6 +321,6 @@ def bind_manifest(store, manifest, references, *, preserve_reference_set=False):
             )
         shot["subject_bindings"] = bindings
     lines.append(
-        "Image number N means 图片N / ImageN in THIS request. identity_image_number supplies stable facial/body identity; image_number supplies the current outfit appearance. The outfit caption controls clothing when they differ. A character-sheet contains multiple views/expressions of ONE subject, not multiple cast members. Never reproduce sheet panels, labels, swatches, or the neutral reference background in the video. Do not copy the reference pose or expression over the requested action. References do not determine whether scene backgrounds should be realistic or stylized; follow the user task."
+        "Image N refers to the Nth image attached to this request. identity_image_number supplies stable facial/body identity; image_number supplies the current outfit appearance. The outfit caption controls clothing when they differ. A character-sheet contains multiple views/expressions of ONE subject, not multiple cast members. Never reproduce sheet panels, labels, swatches, or the neutral reference background in the video. Do not copy the reference pose or expression over the requested action. References do not determine whether scene backgrounds should be realistic or stylized; follow the user task."
     )
     return (manifest, refs, "\n".join(lines))

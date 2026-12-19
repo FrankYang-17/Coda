@@ -4,7 +4,7 @@ import json
 from dataclasses import dataclass
 from coda_davinci.media.artifacts import file_hash, local_path
 from coda_davinci.workflow.references import ReferenceImage, load_shot_manifest, proxy_observations
-from coda_davinci.media.reference_videos import ReferenceVideo, video_upload_mapping
+from coda_davinci.media.reference_videos import DEFAULT_PROXY_VIDEO_LABEL, ReferenceVideo, video_upload_mapping
 from coda_davinci.media.subjects import bind_manifest
 from coda_davinci.media.video_encoding import frame_rate
 from coda_davinci.media.video_media import sample_times
@@ -57,10 +57,10 @@ def prepare_video_inputs(
                 not isinstance(label, str)
                 or not label.strip()
                 or label in labels
-                or (label == "白模视频")
+                or (label == DEFAULT_PROXY_VIDEO_LABEL)
             ):
                 raise ValueError(
-                    "Reference labels must be unique; 白模视频 is reserved for the proxy"
+                    "Reference labels must be unique; Proxy Video is reserved for the proxy"
                 )
             labels.add(label)
             source = local_path(tools.root, item["path"])
@@ -110,7 +110,7 @@ def prepare_video_inputs(
     check_inputs(tools, images, videos)
     labels = {v.label for v in videos}
     for image in images:
-        if image.label in labels or image.label == "白模视频":
+        if image.label in labels or image.label == DEFAULT_PROXY_VIDEO_LABEL:
             raise ValueError("Image and video labels must be distinct")
         labels.add(image.label)
         if image.path.suffix.lower() not in {".png", ".jpg", ".jpeg", ".webp"}:
@@ -120,16 +120,16 @@ def prepare_video_inputs(
             if binding["media_label"] not in labels:
                 raise ValueError(f"Unknown reference label: {binding['media_label']}")
     if proxy is not None:
-        manifest["proxy_video_label"] = "白模视频"
+        manifest["proxy_video_label"] = DEFAULT_PROXY_VIDEO_LABEL
     sources.extend((("image", r.label, r.path) for r in images))
     if proxy is not None:
-        sources.append(("proxy", "白模视频", proxy))
-    mapping = video_upload_mapping(videos, "白模视频" if proxy else None)
+        sources.append(("proxy", DEFAULT_PROXY_VIDEO_LABEL, proxy))
+    mapping = video_upload_mapping(videos, DEFAULT_PROXY_VIDEO_LABEL if proxy else None)
     if proxy is not None and (not videos):
-        mapping = "\nVideo 1 / 视频1: 白模视频 (Blender proxy)."
+        mapping = f"\nVideo 1: {DEFAULT_PROXY_VIDEO_LABEL} (Blender proxy)."
     if images:
         mapping += "\nImage attachment order:\n" + "\n".join(
-            (f"Image {i} / 图片{i}: {r.label}" for (i, r) in enumerate(images, 1))
+            (f"Image {i}: {r.label}" for (i, r) in enumerate(images, 1))
         )
     from coda_davinci.workflow.bindings import color_prompt
 

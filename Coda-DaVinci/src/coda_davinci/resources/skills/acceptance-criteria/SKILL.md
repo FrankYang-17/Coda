@@ -1,42 +1,42 @@
 ---
 name: acceptance-criteria
-description: 主 agent 在构造前依据原始任务生成具体、可观察的成片验收条件，选择人物外观、环境、动作和物理等相关维度。
+description: Define observable criteria for the final video before construction. Select checks for appearance, environment, motion and physics based on the original task.
 ---
 
-# 生成任务验收条件
+# Define acceptance criteria
 
-收到原始任务后，结合原始需求和实际提供的参考素材，在开始构造前生成本轮验收条件。对每条条件写清任务依据、画面中应出现的结果、检查时段或事件，以及可以接受的偏差。
+Before construction, read the original task and inspect the supplied references. Define observable criteria for this round. For each criterion, state what the task requires, what the viewer should see, when to check it, and how much variation is acceptable.
 
-优先覆盖决定任务成功的主体、关系、事件顺序、最终状态和视觉目标。条件数量随任务复杂度变化；同一要求合并重复检查。避免把自行选择的坐标、建模方式、骨骼数量或镜头参数变成成片标准。白模复杂度由最终可见需求决定。
+Prioritize the subjects, relationships, event order, final state and visual goals that determine success. Scale the number of checks to the task and combine duplicates. Keep implementation choices such as coordinates, modeling techniques, bone counts and camera parameters out of the criteria unless the task requires them. Choose proxy complexity based on the visible result.
 
-先判断下列维度是否与本轮任务有关，采用某一维度时按对应指导生成条件。
+Use the relevant dimensions below.
 
-## 人物外观
+## Character appearance
 
-选取足以识别同一人物的外观属性：体型轮廓、发型、服装及任务明确要求的特征。跨镜头、遮挡后或回访时应能认出同一人物；合理透视、表情、姿态和光照变化可以接受。用户要求换装或外观变化时注明变化的起点及应保持的属性。
+Identify each character by silhouette, hair, clothing and any distinctive features specified in the task. Check that the character remains recognizable across cuts, occlusions and revisits. Allow natural changes in perspective, expression, pose and lighting. For a requested change of appearance, specify when it begins and what should remain recognizable.
 
-人物近景和承担关键动作的肢体应可辨认，明显的肢体缺失、增生或身份替换属于重点检查。远景细节根据屏幕占比确定要求。验收对象是成片人物；白模中的占位体通过成片身份、位置和事件结果来评估。
+Check that faces in close-ups and limbs performing key actions are legible. Look for missing or extra limbs and identity swaps. Adjust expectations for distant figures according to their size on screen. Judge human placeholders by the identity, position and outcome of the action in the final video.
 
-## 环境
+## Environment
 
-明确主要空间、关键对象数量、相对位置、通行关系及回访时需要保持的内容。可移动对象和开合等状态按事件阶段检查，已经完成的变化应在后续画面中保持。镜头看到新区域时，应与已建立的空间结构相容。
+Specify the main spaces, key object counts, relative positions, navigable paths and details that should persist on revisits. Track moving objects and changes such as doors opening at the relevant stages of the event. Completed changes should persist. Newly revealed areas should fit the established layout.
 
-从用户指定的媒介和风格提取可见的质量要求，如材质区分、结构轮廓、光照层次、前后景密度。视觉质量纳入成片验收；近景关键结构和大面积表面采用更高要求。背景细节变化的容忍度取决于其是否影响场景识别与空间理解。
+Derive visible quality requirements from the requested medium and style. Consider material differences, structural silhouettes, lighting depth and foreground and background detail. Examine important close-ups and large surfaces closely. Allow background variation to the extent that it preserves scene recognition and spatial coherence.
 
-## 动作连续性与协调性
+## Motion continuity and coordination
 
-把动作写成可观察的起始状态、关键过程、结果状态，标明参与者与物件。按任务需要检查持有、接触、支撑、释放关系，以及身体、手部、物件和相机运动之间的配合。
+Describe each action through its initial state, key steps and outcome. Identify the participants and objects. Check grip, contact, support and release where relevant, along with coordination between body, hands, props and camera.
 
-选择接触或分离时刻、遮挡前后、动作衔接处和切镜两侧作为检查位置。自然动作允许节奏和路径的合理变化；要求观众能看清主要事件及其因果顺序。运动平滑性需要查看短时间连续片段，独立静帧仅能支撑外观与状态判断。
+Inspect contact and separation, both sides of occlusions and cuts, and transitions between actions. Allow natural variations in timing and path while keeping the main events and their causal order clear. Use short consecutive clips for motion smoothness and individual frames for appearance and state.
 
-## 物理规则
+## Physics
 
-选择任务中实际可见、影响事件结果的规律，如重力方向、惯性、碰撞传播、接触支撑、容纳关系及持续运动趋势。使用定性的可观察关系；用户或 benchmark 明确给出数值关系时保留相应精度。
+Check observable physical relationships that affect the outcome, such as gravity, inertia, collision propagation, support, containment and sustained motion. Use qualitative criteria unless the task or benchmark specifies quantitative relationships. Preserve any required precision.
 
-物件明显悬空、穿过实体、无因消失或运动结果违背任务核心规律应有对应检查。远景接触的小幅偏差按可见程度判断。任务指定的动画风格、幻想设定和刻意夸张应成为规则适用范围的一部分。
+Check for visible floating, penetration, unexplained disappearance and motion that violates the central physical requirement. Judge small errors in distant contacts by their visibility. Account for the requested animation style, fictional rules and intentional exaggeration.
 
-## 提交与保持
+## Register and maintain criteria
 
-调用 `set_acceptance_criteria(criteria=[...])`，每条包含 `id`、`category`、`requirement`、`basis`、`check`、`tolerance`，均为非空字符串。`basis` 引用原任务要求或参考依据，`check` 指明观察事件与时段，`tolerance` 描述可接受的轻微偏差。保持稳定标识；本轮条件注册后冻结，返工沿用同一标准。新交互轮次重新生成本轮条件，并保留应延续的状态要求。
+Call `set_acceptance_criteria(criteria=[...])`. Every criterion requires nonempty strings for `id`, `category`, `requirement`, `basis`, `check` and `tolerance`. Cite a task requirement or reference in `basis`, identify the event and time interval in `check`, and describe acceptable deviations in `tolerance`. Keep IDs stable. Criteria are frozen for this round, including repairs. Define new criteria for the next interaction and carry forward any state that must persist.
 
-主 agent 在构造和渲染中围绕这些条件取证，生成最终视频后调用 `request_video_acceptance(render_uuid=...)`。每轮最多返工 3 次；第三次拒绝后完成最后一次修正并由主 agent 查看，直接提交视频，将剩余问题写入 remaining_issues。
+Gather evidence during construction and rendering. Once the final video is ready, call `request_video_acceptance(render_uuid=...)`. Allow up to three repairs per round. After the third rejection, make the last correction, inspect the result as the lead agent, submit the video directly and record outstanding issues in `remaining_issues`.

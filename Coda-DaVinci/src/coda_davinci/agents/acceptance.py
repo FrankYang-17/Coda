@@ -1,4 +1,4 @@
-"""任务验收条件、独立视频验收及交付凭据。"""
+"""Task criteria, independent video review, and delivery receipts."""
 
 from contextlib import nullcontext
 from contextvars import ContextVar

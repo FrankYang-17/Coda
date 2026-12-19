@@ -1,4 +1,4 @@
-"""Gemini 原生调用与现有 chat 工具循环之间的数据转换。"""
+"""Translate between the native Gemini API and the chat tool loop."""
 
 import json
 import os

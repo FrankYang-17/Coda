@@ -3,24 +3,21 @@ name: scene-reference
 description: Generate and inspect scene appearance references for text-to-video work before Blender construction, then bind them to the final video request.
 ---
 
-# 场景成片参考图
+# Scene appearance references
 
-在没有用户提供图像或视频参考的 T2V 任务中使用。先从原始任务整理空间、主要对象、数量、尺度关系和镜头会看到的区域，再调用 `generate_scene_reference` 生成场景图。场景图给 Blender 和视频模型提供成片外观约束，白模继续负责空间、数量、运镜、动作接触和时间状态。
+For text-to-video tasks without user-supplied images or video, identify the layout, main objects, counts, relative scale and areas the camera will reveal. Call `generate_scene_reference` to establish the finished appearance for Blender and the video model. The proxy conveys spatial relationships, counts, camera motion, contact and changes over time.
 
-生成提示中写清成片媒介和视觉风格、建筑结构、主要对象的特征轮廓与比例、前中后景层次、重复单元密度、通行区域、材质、粗糙度、反射、透明、光源、色温和接触阴影。任务中的人物或动物及其位置也要出现在场景图中；身份细节继续由 character-appearance 的主体参考图提供。避免只写 cinematic、high quality 之类的空泛形容词。
+Specify the medium and visual style, architecture, silhouettes and proportions of key objects. Describe depth layers, the density of repeated features and traversable areas. Include materials, roughness, reflection, transparency, light sources, color temperature and contact shadows. Place the requested people or animals in the scene. Use character-appearance references for individual identities. Give concrete visual directions in place of generic quality adjectives.
 
-场景图展示稳定的空间和完成后的视觉质感。转移、拿放、开合、亮灭等随时间变化的状态由白模和逐镜 PE 表达。一个任务有多个明显不同的空间时，每个空间生成一张独立参考图；回访沿用同一空间设计。用户要求外观变化或已检查结果存在具体冲突时，基于原图修订相关属性。
+Show the stable layout and finished look in the image. Express transfers, pickups, doors opening and changes in lighting through the proxy and shot descriptions. Generate one reference per distinct space and reuse its design on revisits. Edit the original image when the task calls for a change or inspection reveals a specific conflict.
 
-为实际提交的每张图注明空间、外观用途，以及图中可移动物件和开合状态适用的镜头或时间段。逐镜检查参考图是否把已经移走的物件、完成的动作或早期状态带回画面。生成结果出现这种冲突时，由本次会话中的 agent 编辑原有场景参考，保留稳定设计并修正相关状态；新图沿用明确的时段说明。提交时选取所需的图及属性绑定，同一时段的参考应表达相容状态。
+For each submitted image, identify the space, its visual role and the shots or times when its movable objects and opening states apply. Check for restored objects, repeated actions or outdated states in later shots. If this occurs, edit the existing scene reference in the current session, preserve its stable design and specify the revised image's time range. Select compatible references and attribute bindings for each interval.
 
-先根据任务设计目标场景外观。若使用白模截图说明布局，按任务指定媒介和视觉风格重建目标结构、表面表现和光照，保留截图承担的布局信息。
+Design the finished scene from the task. If a proxy screenshot illustrates the layout, preserve that layout while recreating the intended structures, surfaces and lighting in the requested medium and style.
 
-等待工具完成并查看返回的实际图像。检查主要对象、数量、空间关系、人物位置、结构、材质和灯光；有冲突时用新的 `regenerate=true` 版本修正并重新查看。构造 Blender 白模时读取这张图，把运动和遮挡中需要保持的轮廓、开口、接触面和重复密度落实到几何中。
+Wait for the tool and inspect the returned image. Check counts, spatial relationships, character placement, structure, materials and lighting. Correct conflicts with `regenerate=true` and inspect the revision. Consult the image during Blender construction to preserve silhouettes, openings, contact surfaces and the density of repeated elements during motion and occlusion.
 
-调用 `video_model` 时把场景参考图的实际 workspace 路径放进 `reference_images`，在 PE 中声明场景图负责稳定的外观、材料和照明，白模视频负责空间、摄像机、动作、接触和事件状态。I2V/V2V 已有用户图像或视频参考时沿用原有输入；后续交互轮复用同一场景参考，保持风格稳定。
-
-
-
+Pass actual workspace paths in `reference_images` when calling `video_model`. In the prompt, assign appearance, materials and lighting to the scene reference. Assign layout, camera motion, actions, contact and event state to the Proxy Video. For image-to-video or video-to-video tasks, retain the user's original inputs. Reuse scene references across interaction rounds to maintain the same style.
 
 ## Proxy representation
 

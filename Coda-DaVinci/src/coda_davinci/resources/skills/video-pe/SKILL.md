@@ -119,7 +119,7 @@ and its actual pace, including weight shift, support and settling when visible.
 - Keep identity and base appearance stable across shots. Carry forward wetness, damage, possession and other event-driven states. Lighting continuity follows scene space, not a fixed screen direction after camera changes.
 - Preserve explicitly requested audio in the prompt when relevant; do not invent audio requirements. Visual previews do not verify audio. Record any requested property that the available inspection cannot establish rather than claiming it was checked.
 
-Write the final generation prose in English unless the user requests another language; preserve exact requested text, names and dialogue. Pass the authored prompt string to `video_model`. Put assumptions and unresolved issues in your working notes and review evidence, not inside the generation prompt. Do not include API settings, implementation choices, critique, or claims of guaranteed hard control.
+Write the generation prompt and any labels you create in English. Preserve the exact wording of requested on-screen text, names and dialogue. Pass the authored prompt string to `video_model`. Put assumptions and unresolved issues in your working notes and review evidence, not inside the generation prompt. Do not include API settings, implementation choices, critique, or claims of guaranteed hard control.
 
 ## Generate and inspect
 

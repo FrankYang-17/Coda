@@ -8,6 +8,8 @@ import shutil
 from coda_davinci.media.external_video import VideoReader
 from coda_davinci.media.image_transport import image_data_url
 
+DEFAULT_PROXY_VIDEO_LABEL = "Proxy Video"
+
 
 @dataclass(frozen=True)
 class ReferenceVideo:
@@ -20,14 +22,14 @@ class ReferenceVideo:
 def prepare_reference_videos(specs, workspace, settings, *, image_labels=(), preview=True):
     labels = set(image_labels)
     videos = []
-    if specs and "白模视频" in labels:
-        raise ValueError("白模视频 is reserved for the generated proxy, not a reference image")
+    if specs and DEFAULT_PROXY_VIDEO_LABEL in labels:
+        raise ValueError("Proxy Video is reserved for the generated proxy, not a reference image")
     for number, spec in enumerate(specs, 1):
         (label, separator, value) = spec.partition("=")
         label = label.strip()
-        if not separator or not label or label in labels or (label == "白模视频"):
+        if not separator or not label or label in labels or (label == DEFAULT_PROXY_VIDEO_LABEL):
             raise ValueError(
-                "Reference videos require unique LABEL=PATH; 白模视频 is reserved for the proxy"
+                "Reference videos require unique LABEL=PATH; Proxy Video is reserved for the proxy"
             )
         source = Path(value).expanduser().resolve()
         if not source.is_file() or source.suffix.lower() not in {
@@ -93,7 +95,7 @@ def reference_video_brief(videos, workspace):
             ],
             ensure_ascii=False,
         )
-        + "\nSparse timestamped previews are provided. Infer each reference's purpose from the original request; do not assume all appearance, motion and camera details must be copied. Use video_info and view_video_clip/view_video_frame for closer inspection of important actions. Pass video files explicitly in child task inputs when delegating. Use 白模视频 as the generated shot_manifest.proxy_video_label, distinct from user references. These visual previews do not convey audio.\n"
+        + "\nSparse timestamped previews are provided. Infer each reference's purpose from the original request; do not assume all appearance, motion and camera details must be copied. Use video_info and view_video_clip/view_video_frame for closer inspection of important actions. Pass video files explicitly in child task inputs when delegating. Set shot_manifest.proxy_video_label to 'Proxy Video', distinct from user references. These visual previews do not convey audio.\n"
     )
 
 
@@ -164,5 +166,5 @@ def video_upload_mapping(videos, proxy_label=None):
     if not videos:
         return ""
     return "\n\nVideo attachment order (labels refer to these original full videos):\n" + "\n".join(
-        (f"视频{i} / video {i}: {label}" for (i, label) in enumerate(labels, 1))
+        (f"Video {i}: {label}" for (i, label) in enumerate(labels, 1))
     )

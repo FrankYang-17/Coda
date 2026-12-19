@@ -3,7 +3,7 @@
 Write this after encoding and inspecting the complete Blender proxy. It is generation/review metadata, not a claim that the final generated video already matches it.
 
 - `render_id`: the `render_uuid` of the proxy's `encode_video` result; use that result's `video` path as `proxy_video`.
-- `proxy_video_label`: use `白模视频`; original reference labels must be distinct.
+- `proxy_video_label`: use `Proxy Video`; original reference labels must be distinct.
 - `fps` and `total_frames`: copy the final proxy's adjacent `sequence.json`. Frames are zero-based output positions, not Blender timeline frame numbers.
 - `frame_interval_convention`: `[start_frame, end_frame)`.
 - `entity_map`: one entry per tracked subject, with `entity_id`, `user_subject` and, in colored-proxy mode, `proxy_color` containing `name` and `hex`. Use registered `subject_id` values unchanged. If no subjects need tracking, use `[]`.

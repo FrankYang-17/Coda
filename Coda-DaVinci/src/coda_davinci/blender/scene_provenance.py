@@ -1,4 +1,4 @@
-"""在 Blender 脚本执行和保存时记录新对象的构建入口。"""
+"""Record where new objects are created as Blender scripts run and save scenes."""
 
 import bpy
 

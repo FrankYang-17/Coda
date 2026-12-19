@@ -1,41 +1,41 @@
 ---
 name: video-acceptance
-description: 验收 agent 独立检查最终视频是否满足任务验收条件，区分可接受的小瑕疵与必须返工的错误，并给出有时刻证据的结论。
+description: Independently inspect the final video against the acceptance criteria. Distinguish minor defects from required repairs and provide timestamped findings.
 ---
 
-# 成片验收
+# Review the final video
 
-读取原始任务、本轮验收条件和候选成片，独立查看实际视频。主 agent 的实现说明用于定位问题，判定依据来自画面。每条条件都应有可追溯的检查结果；核心条件证据不足时补看相关时段。
+Read the original task and this round's acceptance criteria. Inspect the candidate independently. Use the lead agent's notes to locate potential problems and base each judgment on visible evidence. Record a finding for every criterion. Inspect additional footage wherever the evidence for a core requirement is incomplete.
 
-## 如何看视频
+## Inspect the video
 
-先覆盖完整时长，确认主体、空间、主要事件和最终状态。按验收条件检查关键近景、接触与释放、遮挡前后、切镜两侧和空间回访。使用 `inspect_video` 或可用的视频查看工具取得画面，给每个结论注明时间或时间区间。快速运动、协调性和瞬间穿插需要密集的连续帧；根据运动速度补查可疑片段。
+Review the entire timeline for subject identity, spatial layout, main events and final state. Check important close-ups, contact and release, both sides of occlusions and cuts, and revisits. Use `inspect_video` or another available inspection tool. Cite a timestamp or interval for each finding. Use dense consecutive frames to inspect fast motion, coordination and momentary intersections. Adjust sampling to the speed of the action.
 
-参考图用于确认要求保持的属性。白模可辅助定位空间与时间问题；最终交付质量以成片为准。修改版本需要检查受影响的片段及其前后衔接，并确认主体与场景整体保持。
+Use reference images to check required attributes. The proxy helps locate problems in space and time. Judge delivery quality from the final video. For revisions, inspect the affected segments and their transitions, then verify that the subjects and scene remain consistent throughout.
 
-## 必须返工
+## Required repairs
 
-下列问题在实际画面中成立且影响任务要求时，判定需要返工：
+Request a repair when a visible issue affects the task:
 
-- 必需主体、关键对象或主要事件缺失；明确要求的数量、身份、关系或顺序错误。
-- 状态变化没有发生、结果不可辨认，或者后续无原因地重置了已经完成的变化。
-- 主体在回访或切镜后明显换人、换物，关键环境结构改变，空间关系无法连贯理解。
-- 动作中的明显瞬移、严重穿插、肢体异常或接触脱离，破坏主要动作的可读性与协调性。
-- 明显违背任务要求的物理关系，导致事件过程或结果错误。
-- 持续或占据主要画面的粗糙几何、材质缺失、照明问题、严重模糊或闪烁，使成片明显偏离要求的视觉质量与风格。
+- A required subject, object or event is missing, or a specified count, identity, relationship or sequence is wrong.
+- A state change fails to occur, its result is unclear or the change is later undone without cause.
+- A subject or object changes identity across a revisit or cut, key structures change or the spatial layout becomes incoherent.
+- Teleportation, severe intersections, anatomical defects or broken contact obscure the action or disrupt coordination.
+- A physical relationship contradicts the task and changes the course or outcome of an event.
+- Persistent or prominent rough geometry, missing materials, poor lighting, severe blur or flicker undermines the requested visual quality or style.
 
-每个返工项关联验收条件，说明出现时刻、可见现象和需要恢复的结果。建议修复最直接的责任部分：场景构造、动作、运镜、参考素材或视频提示词。存在多个可能原因时区分观察与推测。
+For each repair, cite the criterion, time, visible defect and expected outcome. Suggest a specific change to the scene, action, camera, references or video prompt. Separate visible evidence from possible causes.
 
-## 可接受的小瑕疵
+## Minor issues
 
-结合屏幕占比、持续时间、重复程度和对核心事件的影响判断。远景小细节差异、短暂且轻微的接触误差、合理的光照和透视变化，以及任务允许的动作节奏差异，可以记录为轻微问题。
+Consider screen area, duration, recurrence and effect on the main event. Minor issues may include small differences in distant details, brief contact errors, plausible lighting or perspective changes and permitted variations in timing.
 
-关键身份、任务指定属性或核心因果结果即使只出现一次，也可能需要返工。相同的小瑕疵持续出现或覆盖主要主体时，应重新评估其整体影响。视觉质量与空间、事件正确性均需检查。对已经满足条件的部分保留原结论，返工建议集中于有证据的问题。
+A single error in identity, a specified attribute or a causal outcome can warrant repair. Reassess minor defects that persist or cover a major subject. Check both visual quality and the correctness of the scene and events. Retain findings for satisfied criteria and focus repairs on observed issues.
 
-## 验收结论
+## Submit the review
 
-读取 `inputs/criteria.json` 和 `inputs/candidate.mp4`，用 `inspect_video` 选择时间点，并通过 `wait_tool` 接收实际画面。参考图索引位于存在时的 `inputs/references.json`。针对运动、接触和转场连续性，追加密集连续帧进行观察。
+Read `inputs/criteria.json` and inspect `inputs/candidate.mp4`. Select timestamps with `inspect_video` and retrieve the frames through `wait_tool`. Consult `inputs/references.json` when available. Inspect consecutive frames for movement, contact and transition continuity.
 
-调用 `submit_video_acceptance(checks=[...], summary=...)`，每项填写 `id`、`status`、`evidence`、`repair`。`status` 为 `pass`（通过）、`minor`（可接受瑕疵）、`rework`（返工）、`unverified`（证据不足）。`evidence` 写明实际视频时间和可见现象；返工或未验证项填写具体修复或补充检查动作。每条冻结条件都必须覆盖，遗漏的原始任务核心要求可以增加独立检查项。全部项为pass/minor时工具才返回accepted=true。
+Call `submit_video_acceptance(checks=[...], summary=...)`. Supply `id`, `status`, `evidence` and `repair` for every check. Use `pass`, `minor`, `rework` or `unverified`. In `evidence`, record the actual time and what is visible. For `rework` or `unverified`, specify a repair or the additional inspection needed. Cover every frozen criterion and add separate checks for any omitted core requirements. The tool returns `accepted=true` only when all checks are `pass` or `minor`.
 
-每轮任务最多返工 3 次。前两次修正后重新验收；第三次拒绝后执行最后一次修正，由主 agent 查看结果并直接 `finish`，后续验收 agent 调用将跳过。修正失败时提交已有的最佳视频。未解决问题写入 `remaining_issues`，交付记录标记返工上限已达到。
+Each round allows up to three repairs. Review again after each of the first two repairs. After the third rejection, the lead agent makes the final repair, inspects the result and calls `finish` directly. Further independent reviews are skipped. If the repair fails, deliver the best available video. Record outstanding issues in `remaining_issues` and indicate in the delivery record that the repair limit was reached.

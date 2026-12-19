@@ -9,10 +9,10 @@ from pathlib import Path
 from coda_davinci.providers.api_retry import get_request_id, with_request_id
 from coda_davinci.agents.model_stream import responses_stream, chat_stream
 from coda_davinci.media.image_transport import image_data_url
+from coda_davinci.media.reference_videos import DEFAULT_PROXY_VIDEO_LABEL as DEFAULT_PROXY_VIDEO_LABEL
 
 LOG = logging.getLogger(__name__)
 IMAGE_SUFFIXES = frozenset({".png", ".jpg", ".jpeg", ".webp"})
-DEFAULT_PROXY_VIDEO_LABEL = "视频1"
 NO_MANIFEST_MAX_OBSERVATIONS = 24
 
 
@@ -35,7 +35,7 @@ def prepare_reference_images(specs: list[str], workspace: Path) -> list[Referenc
     labels: set[str] = set()
     for index, spec in enumerate(specs, start=1):
         if "=" not in spec:
-            raise ValueError("Reference images must use LABEL=PATH, for example 图片1=/path/a.png")
+            raise ValueError("Reference images must use LABEL=PATH, for example still=/path/a.png")
         (label, source_value) = spec.split("=", 1)
         label = label.strip()
         source = Path(source_value).expanduser().resolve()
